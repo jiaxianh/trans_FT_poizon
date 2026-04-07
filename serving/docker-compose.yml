@@ -1,0 +1,65 @@
+version: "3.9"
+
+services:
+  vllm:
+    build:
+      context: ..
+      dockerfile: serving/Dockerfile.vllm
+    image: translategemma-vllm:latest
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=0
+      - MODEL_PATH=/models/merged_awq     # Change to /models/merged for bf16
+      - QUANTIZATION=awq                  # Change to "" for bf16
+      - HUGGING_FACE_HUB_TOKEN=${HF_TOKEN}
+    volumes:
+      - ../outputs/merged_awq:/models/merged_awq:ro
+      - ../outputs/merged:/models/merged:ro
+      - vllm_cache:/models/cache
+    ports:
+      - "8000:8000"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s   # Allow time for model loading
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ..
+      dockerfile: serving/Dockerfile
+    image: translategemma-api:latest
+    environment:
+      - VLLM_HOST=http://vllm:8000
+      - MODEL_NAME=translategemma-zh-ru
+      - API_PORT=8080
+      - LOG_LEVEL=INFO
+      - REDIS_URL=redis://redis:6379/0
+    ports:
+      - "8080:8080"
+    depends_on:
+      vllm:
+        condition: service_healthy
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --maxmemory 512mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+volumes:
+  vllm_cache:
+  redis_data:

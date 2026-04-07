@@ -1,0 +1,26 @@
+# QLoRA / LoRA Configuration
+# Using RSLoRA (Rank-Stabilized LoRA) for stability at high rank
+
+# Rank 64 captures sufficient task-specific information for translation
+# (a complex structured transformation). Higher than typical rank=16/32
+# used for simple style tasks.
+r: 64
+lora_alpha: 128        # alpha = 2*r is a common stable starting point
+lora_dropout: 0.05
+bias: "none"
+task_type: "CAUSAL_LM"
+
+# Target all projection layers for maximum adaptation capacity
+target_modules:
+  - "q_proj"
+  - "k_proj"
+  - "v_proj"
+  - "o_proj"
+  - "gate_proj"
+  - "up_proj"
+  - "down_proj"
+
+# Unsloth-specific optimizations
+use_rslora: true                         # Rank-stabilized scaling (recommended for r>=32)
+use_gradient_checkpointing: "unsloth"    # Unsloth's optimized gradient checkpointing
+random_state: 42

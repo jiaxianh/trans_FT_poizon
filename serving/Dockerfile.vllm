@@ -1,0 +1,27 @@
+FROM vllm/vllm-openai:latest
+
+WORKDIR /app
+
+# Model weights are mounted at runtime via volume
+# to avoid baking large files into the image.
+# See docker-compose.yml volumes section.
+
+ENV HF_HOME=/models/cache
+ENV PYTHONUNBUFFERED=1
+
+EXPOSE 8000
+
+# Default: serve AWQ quantized model for maximum throughput on RTX 4090
+# Override MODEL_PATH env var to use bf16 merged model instead
+ENTRYPOINT ["sh", "-c", "\
+    python -m vllm.entrypoints.openai.api_server \
+    --model ${MODEL_PATH:-/models/merged_awq} \
+    --served-model-name translategemma-zh-ru \
+    --dtype bfloat16 \
+    --quantization ${QUANTIZATION:-awq} \
+    --max-model-len 1024 \
+    --max-num-seqs 64 \
+    --gpu-memory-utilization 0.90 \
+    --host 0.0.0.0 \
+    --port 8000 \
+"]

@@ -1,0 +1,24 @@
+[
+  {
+    "text": "Nike Air Max 97 男款运动鞋 白色 42码",
+    "content_type": "title"
+  },
+  {
+    "text": "白色",
+    "content_type": "attribute",
+    "attribute_name": "颜色"
+  },
+  {
+    "text": "42",
+    "content_type": "attribute",
+    "attribute_name": "尺码"
+  },
+  {
+    "text": "Adidas Yeezy Boost 350 V2 限定联名款 黑白配色",
+    "content_type": "title"
+  },
+  {
+    "text": "鞋面采用Primeknit编织材质，轻盈透气，搭配Boost中底缓震科技，全天穿着舒适。限量发售，附原盒原标。",
+    "content_type": "description"
+  }
+]
